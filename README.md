@@ -1,0 +1,68 @@
+# Onkai Tracer
+
+Onkai Tracer is a low-latency profiling and tracing library for Python 3.12+ applications using the native `sys.monitoring` API (PEP 669).
+
+## Features
+
+- **Low Overhead**: Uses native CPython VM event callbacks instead of legacy `sys.settrace`.
+- **Asynchronous Event Collector**: Non-blocking ring buffer worker thread to collect events without degrading main execution thread performance.
+- **Latency & Error Aggregation**: Calculates call counts, exception rates, and latency percentiles (p50, p95, p99).
+- **ASGI Middleware**: Out-of-the-box support for web applications using FastAPI, Starlette, or any ASGI compliant framework.
+- **Multiple Exporters**: Console table output and JSON file exporters.
+
+## Requirements
+
+- Python >= 3.12
+
+## Installation
+
+```bash
+pip install onkai-tracer
+```
+
+## Quick Start
+
+### Standard Tracing
+
+```python
+import time
+from tracer import Tracer
+
+def process_data():
+    time.sleep(0.02)
+    return "completed"
+
+if __name__ == "__main__":
+    tracer = Tracer()
+    tracer.start()
+
+    process_data()
+
+    tracer.stop()
+    tracer.report()
+```
+
+### FastAPI / ASGI Integration
+
+```python
+from fastapi import FastAPI
+from tracer import ASGIProfilerMiddleware
+
+app = FastAPI()
+app.add_middleware(ASGIProfilerMiddleware)
+
+@app.get("/")
+def read_root():
+    return {"status": "ok"}
+```
+
+## Architecture
+
+1. **MonitoringEngine (`src/tracer/core.py`)**: Subscribes to Python 3.12 VM events (`PY_START`, `PY_RETURN`, `PY_UNWIND`).
+2. **EventCollector (`src/tracer/collector.py`)**: High-throughput queue to buffer trace records asynchronously.
+3. **MetricsAggregator (`src/tracer/metrics.py`)**: Computes execution durations and percentiles per function.
+4. **Exporters (`src/tracer/exporter.py`)**: Outputs reports to stdout or files.
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
