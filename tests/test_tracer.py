@@ -1,6 +1,6 @@
 import time
 import unittest
-from tracer import Tracer, MonitoringEngine
+from tracer import Tracer, MonitoringEngine, trace
 
 
 def sample_fast_function():
@@ -59,8 +59,26 @@ class TestTracer(unittest.TestCase):
         self.assertIn("sample_exception_function", summary)
         self.assertGreaterEqual(summary["sample_exception_function"]["errors"], 1)
 
+    def test_tracer_custom_module_filtering(self):
+        tracer = Tracer(include_modules=["test_tracer.py"])
+        tracer.start()
+
+        sample_fast_function()
+
+        tracer.stop()
+        time.sleep(0.1)
+
+        summary = tracer.aggregator.get_summary()
+        self.assertIn("sample_fast_function", summary)
+
+    def test_trace_decorator(self):
+        @trace
+        def decorated_function():
+            return "decorated"
+
+        res = decorated_function()
+        self.assertEqual(res, "decorated")
+
 
 if __name__ == "__main__":
     unittest.main()
-
-

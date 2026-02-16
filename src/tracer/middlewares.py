@@ -1,6 +1,6 @@
 import functools
 import time
-from typing import Callable, Optional
+from typing import Callable, Optional, List
 from .core import MonitoringEngine
 from .collector import EventCollector
 from .metrics import MetricsAggregator
@@ -9,13 +9,21 @@ from .exporter import ConsoleExporter, Exporter
 
 class Tracer:
     """
-    Fachada principal da biblioteca Onkai Tracer.
+    Main facade for Onkai Tracer.
     """
 
-    def __init__(self, exporter: Optional[Exporter] = None):
+    def __init__(
+        self,
+        exporter: Optional[Exporter] = None,
+        include_modules: Optional[List[str]] = None,
+        exclude_modules: Optional[List[str]] = None,
+    ):
         self.aggregator = MetricsAggregator()
         self.collector = EventCollector(batch_handler=self.aggregator.process_events)
-        self.engine = MonitoringEngine()
+        self.engine = MonitoringEngine(
+            include_modules=include_modules,
+            exclude_modules=exclude_modules,
+        )
         self.exporter = exporter or ConsoleExporter()
 
         self.engine.register_callbacks(
@@ -37,9 +45,31 @@ class Tracer:
         self.exporter.export(summary)
 
 
+def trace(func: Optional[Callable] = None, *, tracer: Optional[Tracer] = None):
+    """
+    Decorator to profile and trace specific functions explicitly.
+    """
+    def decorator(fn: Callable) -> Callable:
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            t = tracer or Tracer()
+            t.start()
+            try:
+                return fn(*args, **kwargs)
+            finally:
+                t.stop()
+                time.sleep(0.05)
+                t.report()
+        return wrapper
+
+    if func is None:
+        return decorator
+    return decorator(func)
+
+
 class ASGIProfilerMiddleware:
     """
-    Middleware ASGI para conectar o Onkai Tracer a frameworks como FastAPI/Starlette.
+    ASGI Middleware to attach Onkai Tracer to frameworks like FastAPI/Starlette.
     """
 
     def __init__(self, app: Callable, tracer: Optional[Tracer] = None):

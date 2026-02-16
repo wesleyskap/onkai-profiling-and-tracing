@@ -1,33 +1,39 @@
 import sys
 import time
-from typing import Callable, Optional, Set
-
-# Tool ID padrão registrado no sys.monitoring
-TOOL_ID = sys.monitoring.PROFILER_ID
-
+from typing import Callable, Optional, Set, List
 
 
 class MonitoringEngine:
     """
-    Interface de baixo nível com a API sys.monitoring (PEP 669).
-    Gerencia o tool_id e o registro de eventos e callbacks na VM Python.
+    Low-level interface with sys.monitoring (PEP 669).
+    Manages tool_id allocation, callbacks, and module filtering.
     """
 
-    def __init__(self, tool_id: int = sys.monitoring.PROFILER_ID):
+    def __init__(
+        self,
+        tool_id: int = sys.monitoring.PROFILER_ID,
+        include_modules: Optional[List[str]] = None,
+        exclude_modules: Optional[List[str]] = None,
+    ):
         self.tool_id = tool_id
         self.is_active = False
         self._on_start_cb: Optional[Callable] = None
         self._on_return_cb: Optional[Callable] = None
         self._on_unwind_cb: Optional[Callable] = None
         self._on_raise_cb: Optional[Callable] = None
-        self.ignored_modules: Set[str] = {
+
+        self.include_modules: Set[str] = set(include_modules) if include_modules else set()
+        self.exclude_modules: Set[str] = {
             "tracer",
             "sys",
             "monitoring",
             "importlib",
             "pytest",
             "_pytest",
+            "unittest",
         }
+        if exclude_modules:
+            self.exclude_modules.update(exclude_modules)
 
     def register_callbacks(
         self,
@@ -93,11 +99,17 @@ class MonitoringEngine:
 
     def _should_ignore(self, code_obj) -> bool:
         mod_name = code_obj.co_filename
-        for ignored in self.ignored_modules:
-            if ignored in mod_name and "test_tracer.py" not in mod_name:
-                return True
-        return False
 
+        if self.include_modules:
+            matched = any(inc in mod_name for inc in self.include_modules)
+            if not matched:
+                return True
+
+        for exc in self.exclude_modules:
+            if exc in mod_name and "test_tracer.py" not in mod_name:
+                return True
+
+        return False
 
     def _py_start_handler(self, code_obj, instruction_offset):
         if self._should_ignore(code_obj):

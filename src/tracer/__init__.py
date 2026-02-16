@@ -2,7 +2,7 @@ from .core import MonitoringEngine
 from .collector import EventCollector, EventRecord
 from .metrics import MetricsAggregator, FunctionStats
 from .exporter import ConsoleExporter, JSONExporter, Exporter
-from .middlewares import Tracer, ASGIProfilerMiddleware
+from .middlewares import Tracer, ASGIProfilerMiddleware, trace
 
 __all__ = [
     "MonitoringEngine",
@@ -15,4 +15,5 @@ __all__ = [
     "Exporter",
     "Tracer",
     "ASGIProfilerMiddleware",
+    "trace",
 ]
