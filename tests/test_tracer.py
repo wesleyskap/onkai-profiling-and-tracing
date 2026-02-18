@@ -1,6 +1,8 @@
+import os
+import json
 import time
 import unittest
-from tracer import Tracer, MonitoringEngine, trace
+from tracer import Tracer, MonitoringEngine, OTLPExporter, trace
 
 
 def sample_fast_function():
@@ -78,6 +80,33 @@ class TestTracer(unittest.TestCase):
 
         res = decorated_function()
         self.assertEqual(res, "decorated")
+
+    def test_otlp_exporter(self):
+        test_file = "test_otlp_spans.json"
+        if os.path.exists(test_file):
+            os.remove(test_file)
+
+        exporter = OTLPExporter(service_name="test-service", filepath=test_file)
+        tracer = Tracer(exporter=exporter)
+
+        tracer.start()
+        sample_fast_function()
+        tracer.stop()
+        time.sleep(0.1)
+        tracer.report()
+
+        self.assertTrue(os.path.exists(test_file))
+        with open(test_file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        self.assertIn("resourceSpans", data)
+        self.assertEqual(
+            data["resourceSpans"][0]["resource"]["attributes"][0]["value"]["stringValue"],
+            "test-service",
+        )
+
+        if os.path.exists(test_file):
+            os.remove(test_file)
 
 
 if __name__ == "__main__":
