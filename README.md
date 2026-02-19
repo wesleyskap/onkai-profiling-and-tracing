@@ -11,6 +11,7 @@ Onkai Tracer is a low-latency profiling and tracing library for Python 3.12+ app
 - **Function Decorator**: Flexible `@trace` decorator for targeted function profiling.
 - **ASGI Middleware**: Out-of-the-box support for web applications using FastAPI, Starlette, or any ASGI compliant framework.
 - **OpenTelemetry Support**: `OTLPExporter` for exporting trace data compatible with OpenTelemetry collectors.
+- **Benchmarking Tools**: Included overhead benchmarking suite to measure nanosecond-level performance impact.
 
 ## Requirements
 
@@ -42,6 +43,12 @@ if __name__ == "__main__":
 
     tracer.stop()
     tracer.report()
+```
+
+### Running Overhead Benchmarks
+
+```bash
+python benchmarks/bench_overhead.py
 ```
 
 ### Exporting to OpenTelemetry (OTLP JSON)
