@@ -1,8 +1,16 @@
 import os
 import json
 import time
+import asyncio
 import unittest
-from tracer import Tracer, MonitoringEngine, OTLPExporter, trace
+from tracer import (
+    Tracer,
+    MonitoringEngine,
+    OTLPExporter,
+    trace,
+    get_current_trace_id,
+    set_current_trace_id,
+)
 
 
 def sample_fast_function():
@@ -107,6 +115,20 @@ class TestTracer(unittest.TestCase):
 
         if os.path.exists(test_file):
             os.remove(test_file)
+
+    def test_async_context_propagation(self):
+        async def async_task(name: str, expected_id: str):
+            set_current_trace_id(expected_id)
+            await asyncio.sleep(0.01)
+            self.assertEqual(get_current_trace_id(), expected_id)
+
+        async def main():
+            await asyncio.gather(
+                async_task("task1", "trace-id-1"),
+                async_task("task2", "trace-id-2"),
+            )
+
+        asyncio.run(main())
 
 
 if __name__ == "__main__":

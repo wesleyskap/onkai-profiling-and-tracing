@@ -3,6 +3,7 @@ from .collector import EventCollector, EventRecord
 from .metrics import MetricsAggregator, FunctionStats
 from .exporter import ConsoleExporter, JSONExporter, OTLPExporter, Exporter
 from .middlewares import Tracer, ASGIProfilerMiddleware, trace
+from .context import get_current_trace_id, set_current_trace_id
 
 __all__ = [
     "MonitoringEngine",
@@ -17,4 +18,6 @@ __all__ = [
     "Tracer",
     "ASGIProfilerMiddleware",
     "trace",
+    "get_current_trace_id",
+    "set_current_trace_id",
 ]

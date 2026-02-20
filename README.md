@@ -8,6 +8,7 @@ Onkai Tracer is a low-latency profiling and tracing library for Python 3.12+ app
 - **Asynchronous Event Collector**: Non-blocking ring buffer worker thread to collect events without degrading main execution thread performance.
 - **Latency & Error Aggregation**: Calculates call counts, exception rates, and latency percentiles (p50, p95, p99).
 - **Module Filtering**: Configurable include/exclude rules to profile specific packages or ignore noisy dependencies.
+- **Async Concurrency & Context Isolation**: Propagates unique trace IDs across coroutines using Python's native `contextvars`.
 - **Function Decorator**: Flexible `@trace` decorator for targeted function profiling.
 - **ASGI Middleware**: Out-of-the-box support for web applications using FastAPI, Starlette, or any ASGI compliant framework.
 - **OpenTelemetry Support**: `OTLPExporter` for exporting trace data compatible with OpenTelemetry collectors.
@@ -43,6 +44,20 @@ if __name__ == "__main__":
 
     tracer.stop()
     tracer.report()
+```
+
+### Async / Coroutine Context Tracing
+
+```python
+import asyncio
+from tracer import set_current_trace_id, get_current_trace_id
+
+async def handle_request(req_id: str):
+    set_current_trace_id(req_id)
+    await asyncio.sleep(0.01)
+    print(f"Executing request in context: {get_current_trace_id()}")
+
+asyncio.run(handle_request("req-123"))
 ```
 
 ### Running Overhead Benchmarks
@@ -94,9 +109,10 @@ def read_root():
 ## Architecture
 
 1. **MonitoringEngine (`src/tracer/core.py`)**: Subscribes to Python 3.12 VM events (`PY_START`, `PY_RETURN`, `PY_UNWIND`) with configurable module filters.
-2. **EventCollector (`src/tracer/collector.py`)**: High-throughput queue to buffer trace records asynchronously.
-3. **MetricsAggregator (`src/tracer/metrics.py`)**: Computes execution durations and percentiles per function.
-4. **Exporters (`src/tracer/exporter.py`)**: Support for Console, JSON file, and OpenTelemetry OTLP JSON schema exports.
+2. **EventCollector (`src/tracer/collector.py`)**: High-throughput queue to buffer trace records asynchronously with context propagation.
+3. **Async Context (`src/tracer/context.py`)**: Isolated context variables (`ContextVar`) to map coroutines and concurrent tasks to trace IDs.
+4. **MetricsAggregator (`src/tracer/metrics.py`)**: Computes execution durations and percentiles per function.
+5. **Exporters (`src/tracer/exporter.py`)**: Support for Console, JSON file, and OpenTelemetry OTLP JSON schema exports.
 
 ## License
 

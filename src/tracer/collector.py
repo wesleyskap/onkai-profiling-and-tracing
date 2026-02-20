@@ -2,6 +2,7 @@ import queue
 import threading
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
+from .context import get_current_trace_id
 
 
 @dataclass(slots=True)
@@ -11,13 +12,14 @@ class EventRecord:
     filename: str
     lineno: int
     timestamp_ns: int
+    trace_id: Optional[str] = None
     payload: Optional[Any] = None
 
 
 class EventCollector:
     """
-    Coletor assíncrono baseado em Lock-free/Thread-safe Queue (Ring Buffer)
-    para processar eventos do sys.monitoring sem impacto no runtime principal.
+    Async collector using Lock-free/Thread-safe Queue (Ring Buffer)
+    to process sys.monitoring events without blocking main execution threads.
     """
 
     def __init__(self, maxsize: int = 100000, batch_handler: Optional[Callable[[list[EventRecord]], None]] = None):
@@ -33,12 +35,12 @@ class EventCollector:
             filename=code_obj.co_filename,
             lineno=code_obj.co_firstlineno,
             timestamp_ns=timestamp_ns,
+            trace_id=get_current_trace_id(),
             payload=payload,
         )
         try:
             self.queue.put_nowait(record)
         except queue.Full:
-            # Em caso de buffer cheio, descarta o evento mais antigo para manter a aplicação fluida
             try:
                 self.queue.get_nowait()
                 self.queue.put_nowait(record)
