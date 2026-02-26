@@ -9,6 +9,7 @@ Onkai Tracer is a low-latency profiling and tracing library for Python 3.12+ app
 - **Latency & Error Aggregation**: Calculates call counts, exception rates, and latency percentiles (p50, p95, p99).
 - **Module Filtering**: Configurable include/exclude rules to profile specific packages or ignore noisy dependencies.
 - **Async Concurrency & Context Isolation**: Propagates unique trace IDs across coroutines using Python's native `contextvars`.
+- **Database & Query Instrumentation**: Dedicated `@trace_db_query` decorator to track SQL and Redis operations.
 - **Function Decorator**: Flexible `@trace` decorator for targeted function profiling.
 - **ASGI Middleware**: Out-of-the-box support for web applications using FastAPI, Starlette, or any ASGI compliant framework.
 - **OpenTelemetry Support**: `OTLPExporter` for exporting trace data compatible with OpenTelemetry collectors.
@@ -44,6 +45,22 @@ if __name__ == "__main__":
 
     tracer.stop()
     tracer.report()
+```
+
+### Database & Custom Query Tracing
+
+```python
+from tracer import Tracer, trace_db_query
+
+tracer = Tracer()
+tracer.start()
+
+@trace_db_query(collector=tracer.collector)
+def execute_sql_query(query: str):
+    # Perform database query
+    return [{"id": 1, "name": "item"}]
+
+execute_sql_query("SELECT * FROM items;")
 ```
 
 ### Async / Coroutine Context Tracing
@@ -111,8 +128,9 @@ def read_root():
 1. **MonitoringEngine (`src/tracer/core.py`)**: Subscribes to Python 3.12 VM events (`PY_START`, `PY_RETURN`, `PY_UNWIND`) with configurable module filters.
 2. **EventCollector (`src/tracer/collector.py`)**: High-throughput queue to buffer trace records asynchronously with context propagation.
 3. **Async Context (`src/tracer/context.py`)**: Isolated context variables (`ContextVar`) to map coroutines and concurrent tasks to trace IDs.
-4. **MetricsAggregator (`src/tracer/metrics.py`)**: Computes execution durations and percentiles per function.
-5. **Exporters (`src/tracer/exporter.py`)**: Support for Console, JSON file, and OpenTelemetry OTLP JSON schema exports.
+4. **Database Instrumentation (`src/tracer/db.py`)**: Custom query tracer for database/storage operations.
+5. **MetricsAggregator (`src/tracer/metrics.py`)**: Computes execution durations and percentiles per function.
+6. **Exporters (`src/tracer/exporter.py`)**: Support for Console, JSON file, and OpenTelemetry OTLP JSON schema exports.
 
 ## License
 

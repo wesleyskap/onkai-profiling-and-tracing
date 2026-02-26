@@ -10,6 +10,7 @@ from tracer import (
     trace,
     get_current_trace_id,
     set_current_trace_id,
+    trace_db_query,
 )
 
 
@@ -129,6 +130,25 @@ class TestTracer(unittest.TestCase):
             )
 
         asyncio.run(main())
+
+    def test_trace_db_query_decorator(self):
+        tracer = Tracer()
+        tracer.start()
+
+        @trace_db_query(collector=tracer.collector)
+        def fetch_user_by_id(user_id: int):
+            time.sleep(0.005)
+            return {"id": user_id, "name": "Alice"}
+
+        user = fetch_user_by_id(1)
+        self.assertEqual(user["name"], "Alice")
+
+        tracer.stop()
+        time.sleep(0.1)
+
+        summary = tracer.aggregator.get_summary()
+        self.assertIn("db_query:fetch_user_by_id", summary)
+        self.assertGreaterEqual(summary["db_query:fetch_user_by_id"]["calls"], 1)
 
 
 if __name__ == "__main__":
