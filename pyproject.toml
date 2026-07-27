@@ -10,9 +10,34 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [
-    { name = "Developer" }
+    { name = "Wesley Skap", email = "wesley.skap@gmail.com" }
+]
+keywords = [
+    "profiling",
+    "tracing",
+    "sys.monitoring",
+    "apm",
+    "latency",
+    "opentelemetry",
+    "asgi",
+    "fastapi",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Monitoring",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/wesleyskap/onkai-profiling-and-tracing"
+Repository = "https://github.com/wesleyskap/onkai-profiling-and-tracing.git"
+Issues = "https://github.com/wesleyskap/onkai-profiling-and-tracing/issues"
 
 [project.optional-dependencies]
 dev = [
@@ -22,6 +47,8 @@ dev = [
     "httpx>=0.27.0",
     "fastapi>=0.110.0",
     "uvicorn>=0.28.0",
+    "build>=1.0.0",
+    "twine>=5.0.0",
 ]
 
 [tool.hatch.build.targets.wheel]

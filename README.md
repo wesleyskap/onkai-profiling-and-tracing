@@ -25,6 +25,21 @@ Onkai Tracer is a low-latency profiling and tracing library for Python 3.12+ app
 pip install onkai-tracer
 ```
 
+## Building & Publishing to PyPI
+
+To build distribution packages (`.whl` and `.tar.gz`):
+
+```bash
+python -m build
+python -m twine check dist/*
+```
+
+To upload packages to PyPI:
+
+```bash
+python -m twine upload dist/*
+```
+
 ## Quick Start
 
 ### Standard Tracing
