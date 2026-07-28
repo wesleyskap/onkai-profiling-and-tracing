@@ -7,6 +7,7 @@ from tracer import (
     Tracer,
     MonitoringEngine,
     OTLPExporter,
+    RichTUIExporter,
     trace,
     get_current_trace_id,
     set_current_trace_id,
@@ -149,6 +150,15 @@ class TestTracer(unittest.TestCase):
         summary = tracer.aggregator.get_summary()
         self.assertIn("db_query:fetch_user_by_id", summary)
         self.assertGreaterEqual(summary["db_query:fetch_user_by_id"]["calls"], 1)
+
+    def test_rich_tui_exporter(self):
+        exporter = RichTUIExporter()
+        tracer = Tracer(exporter=exporter)
+        tracer.start()
+        sample_fast_function()
+        tracer.stop()
+        time.sleep(0.1)
+        tracer.report()
 
 
 if __name__ == "__main__":
