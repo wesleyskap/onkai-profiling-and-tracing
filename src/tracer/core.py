@@ -2,6 +2,12 @@ import sys
 import time
 from typing import Callable, Optional, Set, List
 
+try:
+    from . import fast_core
+    C_EXTENSION_AVAILABLE = True
+except ImportError:
+    C_EXTENSION_AVAILABLE = False
+
 
 class MonitoringEngine:
     """
@@ -14,9 +20,11 @@ class MonitoringEngine:
         tool_id: int = sys.monitoring.PROFILER_ID,
         include_modules: Optional[List[str]] = None,
         exclude_modules: Optional[List[str]] = None,
+        use_c_extension: bool = True,
     ):
         self.tool_id = tool_id
         self.is_active = False
+        self.use_c_extension = use_c_extension and C_EXTENSION_AVAILABLE
         self._on_start_cb: Optional[Callable] = None
         self._on_return_cb: Optional[Callable] = None
         self._on_unwind_cb: Optional[Callable] = None
@@ -56,15 +64,13 @@ class MonitoringEngine:
         events = 0
 
         if self._on_start_cb:
-            sys.monitoring.register_callback(
-                self.tool_id, sys.monitoring.events.PY_START, self._py_start_handler
-            )
+            handler = fast_core.fast_start if self.use_c_extension else self._py_start_handler
+            sys.monitoring.register_callback(self.tool_id, sys.monitoring.events.PY_START, handler)
             events |= sys.monitoring.events.PY_START
 
         if self._on_return_cb:
-            sys.monitoring.register_callback(
-                self.tool_id, sys.monitoring.events.PY_RETURN, self._py_return_handler
-            )
+            handler = fast_core.fast_return if self.use_c_extension else self._py_return_handler
+            sys.monitoring.register_callback(self.tool_id, sys.monitoring.events.PY_RETURN, handler)
             events |= sys.monitoring.events.PY_RETURN
 
         if self._on_unwind_cb:

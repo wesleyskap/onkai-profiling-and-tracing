@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "setuptools>=61.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -33,11 +33,6 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = []
-
-[project.urls]
-Homepage = "https://github.com/wesleyskap/onkai-profiling-and-tracing"
-Repository = "https://github.com/wesleyskap/onkai-profiling-and-tracing.git"
-Issues = "https://github.com/wesleyskap/onkai-profiling-and-tracing/issues"
 
 [project.optional-dependencies]
 dev = [

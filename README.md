@@ -6,7 +6,7 @@ Onkai Tracer is a low-latency profiling and tracing library for Python 3.12+ app
 
 ## Features
 
-- **Low Overhead**: Uses native CPython VM event callbacks instead of legacy `sys.settrace`.
+- **Low Overhead**: Uses native CPython VM event callbacks and optional C extensions (`fast_core.c`) instead of legacy `sys.settrace`.
 - **Asynchronous Event Collector**: Non-blocking ring buffer worker thread to collect events without degrading main execution thread performance.
 - **Latency & Error Aggregation**: Calculates call counts, exception rates, and latency percentiles (p50, p95, p99).
 - **Module Filtering**: Configurable include/exclude rules to profile specific packages or ignore noisy dependencies.
@@ -26,6 +26,21 @@ Onkai Tracer is a low-latency profiling and tracing library for Python 3.12+ app
 
 ```bash
 pip install onkai-tracer
+```
+
+## Building & Publishing to PyPI
+
+To build distribution packages (`.whl` and `.tar.gz`):
+
+```bash
+python -m build
+python -m twine check dist/*
+```
+
+To upload packages to PyPI:
+
+```bash
+python -m twine upload dist/*
 ```
 
 ## Quick Start
@@ -142,7 +157,7 @@ def read_root():
 
 ## Architecture
 
-1. **MonitoringEngine (`src/tracer/core.py`)**: Subscribes to Python 3.12 VM events (`PY_START`, `PY_RETURN`, `PY_UNWIND`) with configurable module filters.
+1. **MonitoringEngine (`src/tracer/core.py`)**: Subscribes to Python 3.12 VM events (`PY_START`, `PY_RETURN`, `PY_UNWIND`) with native C callback acceleration (`src/tracer/fast_core.c`).
 2. **EventCollector (`src/tracer/collector.py`)**: High-throughput queue to buffer trace records asynchronously with context propagation.
 3. **Async Context (`src/tracer/context.py`)**: Isolated context variables (`ContextVar`) to map coroutines and concurrent tasks to trace IDs.
 4. **Database Instrumentation (`src/tracer/db.py`)**: Custom query tracer for database/storage operations.
