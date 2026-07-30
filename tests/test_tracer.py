@@ -8,6 +8,7 @@ from tracer import (
     MonitoringEngine,
     OTLPExporter,
     RichTUIExporter,
+    SpeedscopeExporter,
     trace,
     get_current_trace_id,
     set_current_trace_id,
@@ -159,6 +160,30 @@ class TestTracer(unittest.TestCase):
         tracer.stop()
         time.sleep(0.1)
         tracer.report()
+
+    def test_speedscope_exporter(self):
+        test_file = "test_speedscope.json"
+        if os.path.exists(test_file):
+            os.remove(test_file)
+
+        exporter = SpeedscopeExporter(filepath=test_file)
+        tracer = Tracer(exporter=exporter)
+
+        tracer.start()
+        sample_fast_function()
+        tracer.stop()
+        time.sleep(0.1)
+        tracer.report()
+
+        self.assertTrue(os.path.exists(test_file))
+        with open(test_file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        self.assertIn("profiles", data)
+        self.assertEqual(data["exporter"], "onkai-tracer@0.1.0")
+
+        if os.path.exists(test_file):
+            os.remove(test_file)
 
 
 if __name__ == "__main__":

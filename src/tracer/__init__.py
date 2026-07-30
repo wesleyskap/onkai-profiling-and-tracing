@@ -6,6 +6,7 @@ from .middlewares import Tracer, ASGIProfilerMiddleware, trace
 from .context import get_current_trace_id, set_current_trace_id
 from .db import trace_db_query
 from .tui import RichTUIExporter
+from .flamegraph import SpeedscopeExporter
 
 __all__ = [
     "MonitoringEngine",
@@ -17,6 +18,7 @@ __all__ = [
     "JSONExporter",
     "OTLPExporter",
     "RichTUIExporter",
+    "SpeedscopeExporter",
     "Exporter",
     "Tracer",
     "ASGIProfilerMiddleware",

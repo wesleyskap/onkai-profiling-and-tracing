@@ -13,6 +13,7 @@ Onkai Tracer is a low-latency profiling and tracing library for Python 3.12+ app
 - **Async Concurrency & Context Isolation**: Propagates unique trace IDs across coroutines using Python's native `contextvars`.
 - **Database & Query Instrumentation**: Dedicated `@trace_db_query` decorator to track SQL and Redis operations.
 - **Interactive Terminal UI**: `RichTUIExporter` powered by Rich for real-time terminal reporting.
+- **Flamegraph & Speedscope Export**: `SpeedscopeExporter` for visualization on [speedscope.app](https://www.speedscope.app/).
 - **Function Decorator**: Flexible `@trace` decorator for targeted function profiling.
 - **ASGI Middleware**: Out-of-the-box support for web applications using FastAPI, Starlette, or any ASGI compliant framework.
 - **OpenTelemetry Support**: `OTLPExporter` for exporting trace data compatible with OpenTelemetry collectors.
@@ -28,22 +29,23 @@ Onkai Tracer is a low-latency profiling and tracing library for Python 3.12+ app
 pip install onkai-tracer
 ```
 
-## Building & Publishing to PyPI
-
-To build distribution packages (`.whl` and `.tar.gz`):
-
-```bash
-python -m build
-python -m twine check dist/*
-```
-
-To upload packages to PyPI:
-
-```bash
-python -m twine upload dist/*
-```
-
 ## Quick Start
+
+### Flamegraph / Speedscope Visualization
+
+```python
+from tracer import Tracer, SpeedscopeExporter
+
+exporter = SpeedscopeExporter(filepath="speedscope_profile.json")
+tracer = Tracer(exporter=exporter)
+
+tracer.start()
+# Run application logic...
+tracer.stop()
+tracer.report()
+```
+
+Import `speedscope_profile.json` into [https://www.speedscope.app/](https://www.speedscope.app/) for visual stack traces and flamegraphs.
 
 ### Real-Time Terminal UI (Rich)
 
@@ -161,9 +163,10 @@ def read_root():
 2. **EventCollector (`src/tracer/collector.py`)**: High-throughput queue to buffer trace records asynchronously with context propagation.
 3. **Async Context (`src/tracer/context.py`)**: Isolated context variables (`ContextVar`) to map coroutines and concurrent tasks to trace IDs.
 4. **Database Instrumentation (`src/tracer/db.py`)**: Custom query tracer for database/storage operations.
-5. **Terminal UI (`src/tracer/tui.py`)**: Rich-based terminal UI rendering for live latency tables.
-6. **MetricsAggregator (`src/tracer/metrics.py`)**: Computes execution durations and percentiles per function.
-7. **Exporters (`src/tracer/exporter.py`)**: Support for Console, JSON file, and OpenTelemetry OTLP JSON schema exports.
+5. **Flamegraph Exporter (`src/tracer/flamegraph.py`)**: Speedscope JSON schema exporter for visual call stack profiling.
+6. **Terminal UI (`src/tracer/tui.py`)**: Rich-based terminal UI rendering for live latency tables.
+7. **MetricsAggregator (`src/tracer/metrics.py`)**: Computes execution durations and percentiles per function.
+8. **Exporters (`src/tracer/exporter.py`)**: Support for Console, JSON file, and OpenTelemetry OTLP JSON schema exports.
 
 ## License
 
