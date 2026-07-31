@@ -7,6 +7,7 @@ from .context import get_current_trace_id, set_current_trace_id
 from .db import trace_db_query
 from .tui import RichTUIExporter
 from .flamegraph import SpeedscopeExporter
+from .auto import auto_instrument
 
 __all__ = [
     "MonitoringEngine",
@@ -26,4 +27,5 @@ __all__ = [
     "get_current_trace_id",
     "set_current_trace_id",
     "trace_db_query",
+    "auto_instrument",
 ]

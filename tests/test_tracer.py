@@ -2,6 +2,7 @@ import os
 import json
 import time
 import asyncio
+import sqlite3
 import unittest
 from tracer import (
     Tracer,
@@ -13,6 +14,7 @@ from tracer import (
     get_current_trace_id,
     set_current_trace_id,
     trace_db_query,
+    auto_instrument,
 )
 
 
@@ -184,6 +186,20 @@ class TestTracer(unittest.TestCase):
 
         if os.path.exists(test_file):
             os.remove(test_file)
+
+    def test_auto_instrumentation(self):
+        tracer = Tracer()
+        auto_instrument(collector=tracer.collector)
+        tracer.start()
+
+        conn = sqlite3.connect(":memory:")
+        conn.execute("CREATE TABLE users (id INT, name TEXT);")
+
+        tracer.stop()
+        time.sleep(0.1)
+
+        summary = tracer.aggregator.get_summary()
+        self.assertTrue(any("auto:sqlite3" in k for k in summary.keys()))
 
 
 if __name__ == "__main__":

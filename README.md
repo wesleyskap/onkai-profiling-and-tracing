@@ -8,6 +8,7 @@ Onkai Tracer is a low-latency profiling and tracing library for Python 3.12+ app
 
 - **Low Overhead**: Uses native CPython VM event callbacks and optional C extensions (`fast_core.c`) instead of legacy `sys.settrace`.
 - **Asynchronous Event Collector**: Non-blocking ring buffer worker thread to collect events without degrading main execution thread performance.
+- **Zero-Code Auto-Instrumentation**: Automatic safe monkey patching for standard database drivers (e.g. `sqlite3`).
 - **Latency & Error Aggregation**: Calculates call counts, exception rates, and latency percentiles (p50, p95, p99).
 - **Module Filtering**: Configurable include/exclude rules to profile specific packages or ignore noisy dependencies.
 - **Async Concurrency & Context Isolation**: Propagates unique trace IDs across coroutines using Python's native `contextvars`.
@@ -30,6 +31,24 @@ pip install onkai-tracer
 ```
 
 ## Quick Start
+
+### Zero-Code Auto-Instrumentation
+
+```python
+import sqlite3
+from tracer import Tracer, auto_instrument
+
+tracer = Tracer()
+auto_instrument(collector=tracer.collector)
+
+tracer.start()
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE users (id INT, name TEXT);")
+
+tracer.stop()
+tracer.report()
+```
 
 ### Flamegraph / Speedscope Visualization
 
@@ -161,12 +180,13 @@ def read_root():
 
 1. **MonitoringEngine (`src/tracer/core.py`)**: Subscribes to Python 3.12 VM events (`PY_START`, `PY_RETURN`, `PY_UNWIND`) with native C callback acceleration (`src/tracer/fast_core.c`).
 2. **EventCollector (`src/tracer/collector.py`)**: High-throughput queue to buffer trace records asynchronously with context propagation.
-3. **Async Context (`src/tracer/context.py`)**: Isolated context variables (`ContextVar`) to map coroutines and concurrent tasks to trace IDs.
-4. **Database Instrumentation (`src/tracer/db.py`)**: Custom query tracer for database/storage operations.
-5. **Flamegraph Exporter (`src/tracer/flamegraph.py`)**: Speedscope JSON schema exporter for visual call stack profiling.
-6. **Terminal UI (`src/tracer/tui.py`)**: Rich-based terminal UI rendering for live latency tables.
-7. **MetricsAggregator (`src/tracer/metrics.py`)**: Computes execution durations and percentiles per function.
-8. **Exporters (`src/tracer/exporter.py`)**: Support for Console, JSON file, and OpenTelemetry OTLP JSON schema exports.
+3. **Auto-Instrumentation (`src/tracer/auto.py`)**: Safe monkey-patching for database drivers (`sqlite3`).
+4. **Async Context (`src/tracer/context.py`)**: Isolated context variables (`ContextVar`) to map coroutines and concurrent tasks to trace IDs.
+5. **Database Instrumentation (`src/tracer/db.py`)**: Custom query tracer for database/storage operations.
+6. **Flamegraph Exporter (`src/tracer/flamegraph.py`)**: Speedscope JSON schema exporter for visual call stack profiling.
+7. **Terminal UI (`src/tracer/tui.py`)**: Rich-based terminal UI rendering for live latency tables.
+8. **MetricsAggregator (`src/tracer/metrics.py`)**: Computes execution durations and percentiles per function.
+9. **Exporters (`src/tracer/exporter.py`)**: Support for Console, JSON file, and OpenTelemetry OTLP JSON schema exports.
 
 ## License
 
