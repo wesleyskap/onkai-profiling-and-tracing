@@ -10,6 +10,8 @@ from tracer import (
     OTLPExporter,
     RichTUIExporter,
     SpeedscopeExporter,
+    AlertManager,
+    AlertRule,
     trace,
     get_current_trace_id,
     set_current_trace_id,
@@ -200,6 +202,27 @@ class TestTracer(unittest.TestCase):
 
         summary = tracer.aggregator.get_summary()
         self.assertTrue(any("auto:sqlite3" in k for k in summary.keys()))
+
+    def test_alert_manager(self):
+        rule = AlertRule(function_name="sample_slow_function", max_avg_ms=1.0)
+        alerts_received = []
+
+        def callback(func_name, metric, data):
+            alerts_received.append((func_name, metric))
+
+        manager = AlertManager(rules=[rule], on_alert_callback=callback)
+
+        tracer = Tracer()
+        tracer.start()
+        sample_slow_function()
+        tracer.stop()
+        time.sleep(0.1)
+
+        summary = tracer.aggregator.get_summary()
+        alerts = manager.check_thresholds(summary)
+
+        self.assertGreaterEqual(len(alerts), 1)
+        self.assertEqual(len(alerts_received), 1)
 
 
 if __name__ == "__main__":

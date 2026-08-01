@@ -8,6 +8,7 @@ from .db import trace_db_query
 from .tui import RichTUIExporter
 from .flamegraph import SpeedscopeExporter
 from .auto import auto_instrument
+from .alerts import AlertManager, AlertRule
 
 __all__ = [
     "MonitoringEngine",
@@ -20,6 +21,8 @@ __all__ = [
     "OTLPExporter",
     "RichTUIExporter",
     "SpeedscopeExporter",
+    "AlertManager",
+    "AlertRule",
     "Exporter",
     "Tracer",
     "ASGIProfilerMiddleware",
