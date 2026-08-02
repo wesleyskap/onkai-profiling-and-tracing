@@ -9,6 +9,7 @@ from .tui import RichTUIExporter
 from .flamegraph import SpeedscopeExporter
 from .auto import auto_instrument
 from .alerts import AlertManager, AlertRule
+from .sampling import DynamicSampler, SamplingConfig
 
 __all__ = [
     "MonitoringEngine",
@@ -23,6 +24,8 @@ __all__ = [
     "SpeedscopeExporter",
     "AlertManager",
     "AlertRule",
+    "DynamicSampler",
+    "SamplingConfig",
     "Exporter",
     "Tracer",
     "ASGIProfilerMiddleware",

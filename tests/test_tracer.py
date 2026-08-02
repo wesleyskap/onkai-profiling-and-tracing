@@ -12,6 +12,8 @@ from tracer import (
     SpeedscopeExporter,
     AlertManager,
     AlertRule,
+    DynamicSampler,
+    SamplingConfig,
     trace,
     get_current_trace_id,
     set_current_trace_id,
@@ -223,6 +225,11 @@ class TestTracer(unittest.TestCase):
 
         self.assertGreaterEqual(len(alerts), 1)
         self.assertEqual(len(alerts_received), 1)
+
+    def test_dynamic_sampler(self):
+        sampler = DynamicSampler(config=SamplingConfig(sample_rate=0.0, sample_errors_100pct=True))
+        self.assertFalse(sampler.should_sample(is_error=False))
+        self.assertTrue(sampler.should_sample(is_error=True))
 
 
 if __name__ == "__main__":
