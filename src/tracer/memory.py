@@ -104,3 +104,16 @@ def profile_memory(
             return result
         return wrapper
     return decorator
+
+
+def format_bytes(size_bytes: int) -> str:
+    """
+    Formats byte count into human-readable B, KiB, MiB, or GiB representation.
+    """
+    if abs(size_bytes) < 1024:
+        return f"{size_bytes} B"
+    elif abs(size_bytes) < 1024 * 1024:
+        return f"{size_bytes / 1024:.2f} KiB"
+    elif abs(size_bytes) < 1024 * 1024 * 1024:
+        return f"{size_bytes / (1024 * 1024):.2f} MiB"
+    return f"{size_bytes / (1024 * 1024 * 1024):.2f} GiB"
