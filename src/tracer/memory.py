@@ -78,3 +78,26 @@ class MemoryProfiler:
             frame = stat.traceback[0]
             results.append((frame.filename, frame.lineno, stat.size))
         return results
+
+
+def profile_memory(
+    print_summary: bool = False,
+    on_stats_callback: Optional[Callable[[str, AllocationStats], None]] = None,
+):
+    """
+    Decorator to profile memory consumption and peak allocations of target function.
+    """
+    def decorator(func: Callable) -> Callable:
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            profiler = MemoryProfiler()
+            with profiler:
+                result = func(*args, **kwargs)
+            stats = profiler.get_stats()
+            if on_stats_callback:
+                on_stats_callback(func.__name__, stats)
+            if print_summary:
+                print(f"[MemoryProfile] {func.__name__}: Delta={stats.delta_bytes}B Peak={stats.peak_bytes}B")
+            return result
+        return wrapper
+    return decorator
