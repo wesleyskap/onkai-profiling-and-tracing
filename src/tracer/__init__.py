@@ -10,6 +10,7 @@ from .flamegraph import SpeedscopeExporter
 from .auto import auto_instrument
 from .alerts import AlertManager, AlertRule
 from .sampling import DynamicSampler, SamplingConfig
+from .prometheus import PrometheusExporter
 
 __all__ = [
     "MonitoringEngine",
@@ -22,6 +23,7 @@ __all__ = [
     "OTLPExporter",
     "RichTUIExporter",
     "SpeedscopeExporter",
+    "PrometheusExporter",
     "AlertManager",
     "AlertRule",
     "DynamicSampler",

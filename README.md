@@ -8,6 +8,7 @@ Onkai Tracer is a low-latency profiling and tracing library for Python 3.12+ app
 
 - **Low Overhead**: Uses native CPython VM event callbacks and optional C extensions (`fast_core.c`) instead of legacy `sys.settrace`.
 - **Asynchronous Event Collector**: Non-blocking ring buffer worker thread to collect events without degrading main execution thread performance.
+- **Prometheus Metrics Support**: `PrometheusExporter` for formatting counters and latency histograms ready for Prometheus scraping.
 - **Dynamic Adaptive Sampling**: `DynamicSampler` for probabilistic sampling strategies while capturing 100% of exception events.
 - **SLA Threshold Monitoring & Alerts**: `AlertManager` to evaluate execution SLAs (max latency, p95, error limits) and trigger alert callbacks.
 - **Zero-Code Auto-Instrumentation**: Automatic safe monkey patching for standard database drivers (e.g. `sqlite3`).
@@ -33,6 +34,22 @@ pip install onkai-tracer
 ```
 
 ## Quick Start
+
+### Exporting Metrics to Prometheus Format
+
+```python
+from tracer import Tracer, PrometheusExporter
+
+exporter = PrometheusExporter(prefix="onkai")
+tracer = Tracer(exporter=exporter)
+
+tracer.start()
+# Run application logic...
+tracer.stop()
+
+# Generate Prometheus metrics text format
+tracer.report()
+```
 
 ### Dynamic Adaptive Sampling
 
@@ -218,14 +235,15 @@ def read_root():
 1. **MonitoringEngine (`src/tracer/core.py`)**: Subscribes to Python 3.12 VM events (`PY_START`, `PY_RETURN`, `PY_UNWIND`) with native C callback acceleration (`src/tracer/fast_core.c`).
 2. **EventCollector (`src/tracer/collector.py`)**: High-throughput queue to buffer trace records asynchronously with context propagation.
 3. **DynamicSampler (`src/tracer/sampling.py`)**: Probabilistic adaptive sampling engine for zero-overhead telemetry in high-throughput applications.
-4. **AlertManager (`src/tracer/alerts.py`)**: Rule engine for SLA verification and callback triggering.
-5. **Auto-Instrumentation (`src/tracer/auto.py`)**: Safe monkey-patching for database drivers (`sqlite3`).
-6. **Async Context (`src/tracer/context.py`)**: Isolated context variables (`ContextVar`) to map coroutines and concurrent tasks to trace IDs.
-7. **Database Instrumentation (`src/tracer/db.py`)**: Custom query tracer for database/storage operations.
-8. **Flamegraph Exporter (`src/tracer/flamegraph.py`)**: Speedscope JSON schema exporter for visual call stack profiling.
-9. **Terminal UI (`src/tracer/tui.py`)**: Rich-based terminal UI rendering for live latency tables.
-10. **MetricsAggregator (`src/tracer/metrics.py`)**: Computes execution durations and percentiles per function.
-11. **Exporters (`src/tracer/exporter.py`)**: Support for Console, JSON file, and OpenTelemetry OTLP JSON schema exports.
+4. **Prometheus Metrics (`src/tracer/prometheus.py`)**: Prometheus exporter generating text metrics (counters and gauges).
+5. **AlertManager (`src/tracer/alerts.py`)**: Rule engine for SLA verification and callback triggering.
+6. **Auto-Instrumentation (`src/tracer/auto.py`)**: Safe monkey-patching for database drivers (`sqlite3`).
+7. **Async Context (`src/tracer/context.py`)**: Isolated context variables (`ContextVar`) to map coroutines and concurrent tasks to trace IDs.
+8. **Database Instrumentation (`src/tracer/db.py`)**: Custom query tracer for database/storage operations.
+9. **Flamegraph Exporter (`src/tracer/flamegraph.py`)**: Speedscope JSON schema exporter for visual call stack profiling.
+10. **Terminal UI (`src/tracer/tui.py`)**: Rich-based terminal UI rendering for live latency tables.
+11. **MetricsAggregator (`src/tracer/metrics.py`)**: Computes execution durations and percentiles per function.
+12. **Exporters (`src/tracer/exporter.py`)**: Support for Console, JSON file, and OpenTelemetry OTLP JSON schema exports.
 
 ## License
 

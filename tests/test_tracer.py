@@ -10,6 +10,7 @@ from tracer import (
     OTLPExporter,
     RichTUIExporter,
     SpeedscopeExporter,
+    PrometheusExporter,
     AlertManager,
     AlertRule,
     DynamicSampler,
@@ -230,6 +231,17 @@ class TestTracer(unittest.TestCase):
         sampler = DynamicSampler(config=SamplingConfig(sample_rate=0.0, sample_errors_100pct=True))
         self.assertFalse(sampler.should_sample(is_error=False))
         self.assertTrue(sampler.should_sample(is_error=True))
+
+    def test_prometheus_exporter(self):
+        exporter = PrometheusExporter()
+        tracer = Tracer(exporter=exporter)
+        tracer.start()
+        sample_fast_function()
+        tracer.stop()
+        time.sleep(0.1)
+        summary = tracer.aggregator.get_summary()
+        metrics_text = exporter.generate_metrics_text(summary)
+        self.assertIn("onkai_function_calls_total", metrics_text)
 
 
 if __name__ == "__main__":
