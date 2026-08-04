@@ -260,3 +260,16 @@ if __name__ == "__main__":
             allocated_block = bytearray(50000)
         top = prof.get_top_allocations(limit=5)
         self.assertIsInstance(top, list)
+
+    def test_profile_memory_decorator(self):
+        from tracer.memory import profile_memory
+        captured = []
+
+        @profile_memory(on_stats_callback=lambda name, stats: captured.append((name, stats)))
+        def alloc_heavy():
+            return [i for i in range(10000)]
+
+        res = alloc_heavy()
+        self.assertEqual(len(res), 10000)
+        self.assertEqual(len(captured), 1)
+        self.assertEqual(captured[0][0], "alloc_heavy")
