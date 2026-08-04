@@ -273,3 +273,9 @@ if __name__ == "__main__":
         self.assertEqual(len(res), 10000)
         self.assertEqual(len(captured), 1)
         self.assertEqual(captured[0][0], "alloc_heavy")
+
+    def test_format_bytes_helper(self):
+        from tracer.memory import format_bytes
+        self.assertEqual(format_bytes(500), "500 B")
+        self.assertIn("KiB", format_bytes(2048))
+        self.assertIn("MiB", format_bytes(5 * 1024 * 1024))
