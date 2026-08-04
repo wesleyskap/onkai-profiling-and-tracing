@@ -41,12 +41,14 @@ class MemoryProfiler:
         self._start_snapshot = MemorySnapshot(current_bytes=cur, peak_bytes=peak)
 
     def stop(self) -> None:
-        cur, peak = tracemalloc.get_traced_memory()
-        self._end_snapshot = MemorySnapshot(current_bytes=cur, peak_bytes=peak)
-        if tracemalloc.is_tracing():
-            self._snapshot_obj = tracemalloc.take_snapshot()
-        if not self._was_tracing and tracemalloc.is_tracing():
-            tracemalloc.stop()
+        try:
+            cur, peak = tracemalloc.get_traced_memory()
+            self._end_snapshot = MemorySnapshot(current_bytes=cur, peak_bytes=peak)
+            if tracemalloc.is_tracing():
+                self._snapshot_obj = tracemalloc.take_snapshot()
+        finally:
+            if not self._was_tracing and tracemalloc.is_tracing():
+                tracemalloc.stop()
 
     def __enter__(self):
         self.start()
@@ -54,6 +56,7 @@ class MemoryProfiler:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.stop()
+        return False
 
     def get_stats(self) -> AllocationStats:
         if not self._start_snapshot or not self._end_snapshot:
