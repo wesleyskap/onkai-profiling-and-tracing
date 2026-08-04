@@ -54,3 +54,14 @@ class MemoryProfiler:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.stop()
+
+    def get_stats(self) -> AllocationStats:
+        if not self._start_snapshot or not self._end_snapshot:
+            return AllocationStats(start_bytes=0, end_bytes=0, peak_bytes=0, delta_bytes=0)
+        delta = self._end_snapshot.current_bytes - self._start_snapshot.current_bytes
+        return AllocationStats(
+            start_bytes=self._start_snapshot.current_bytes,
+            end_bytes=self._end_snapshot.current_bytes,
+            peak_bytes=self._end_snapshot.peak_bytes,
+            delta_bytes=delta,
+        )
