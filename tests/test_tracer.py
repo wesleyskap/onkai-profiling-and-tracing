@@ -253,3 +253,10 @@ if __name__ == "__main__":
             data = [b"x" * 1024 for _ in range(100)]
         stats = prof.get_stats()
         self.assertGreaterEqual(stats.peak_bytes, 102400)
+
+    def test_memory_top_allocations(self):
+        from tracer.memory import MemoryProfiler
+        with MemoryProfiler(trace_frames=1) as prof:
+            allocated_block = bytearray(50000)
+        top = prof.get_top_allocations(limit=5)
+        self.assertIsInstance(top, list)
