@@ -65,3 +65,16 @@ class MemoryProfiler:
             peak_bytes=self._end_snapshot.peak_bytes,
             delta_bytes=delta,
         )
+
+    def get_top_allocations(self, limit: int = 10) -> List[Tuple[str, int, int]]:
+        """
+        Returns list of (filename, line_number, size_bytes) for top allocating lines.
+        """
+        if not self._snapshot_obj:
+            return []
+        stats = self._snapshot_obj.statistics("lineno")
+        results = []
+        for stat in stats[:limit]:
+            frame = stat.traceback[0]
+            results.append((frame.filename, frame.lineno, stat.size))
+        return results
