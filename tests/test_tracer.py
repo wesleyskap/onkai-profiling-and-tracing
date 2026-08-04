@@ -246,3 +246,10 @@ class TestTracer(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_memory_profiler_allocation_delta(self):
+        from tracer.memory import MemoryProfiler
+        with MemoryProfiler() as prof:
+            data = [b"x" * 1024 for _ in range(100)]
+        stats = prof.get_stats()
+        self.assertGreaterEqual(stats.peak_bytes, 102400)
