@@ -1,4 +1,4 @@
-from .core import MonitoringEngine
+﻿from .core import MonitoringEngine
 from .collector import EventCollector, EventRecord
 from .metrics import MetricsAggregator, FunctionStats
 from .exporter import ConsoleExporter, JSONExporter, OTLPExporter, Exporter
@@ -11,6 +11,7 @@ from .auto import auto_instrument
 from .alerts import AlertManager, AlertRule
 from .sampling import DynamicSampler, SamplingConfig
 from .prometheus import PrometheusExporter
+from .memory import MemoryProfiler, MemorySnapshot, AllocationStats, profile_memory, format_bytes
 
 __all__ = [
     "MonitoringEngine",
@@ -28,6 +29,11 @@ __all__ = [
     "AlertRule",
     "DynamicSampler",
     "SamplingConfig",
+    "MemoryProfiler",
+    "MemorySnapshot",
+    "AllocationStats",
+    "profile_memory",
+    "format_bytes",
     "Exporter",
     "Tracer",
     "ASGIProfilerMiddleware",
