@@ -279,3 +279,10 @@ if __name__ == "__main__":
         self.assertEqual(format_bytes(500), "500 B")
         self.assertIn("KiB", format_bytes(2048))
         self.assertIn("MiB", format_bytes(5 * 1024 * 1024))
+
+    def test_flight_recorder_capacity_rollover(self):
+        from tracer.flight_recorder import FlightRecorder
+        rec = FlightRecorder(capacity=5)
+        for i in range(10):
+            rec.record(f"func_{i}", "START")
+        self.assertEqual(rec.size(), 5)
