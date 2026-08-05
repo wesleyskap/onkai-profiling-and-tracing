@@ -32,3 +32,28 @@ class FlightRecorder:
         self.capacity = capacity
         self._buffer: deque = deque(maxlen=capacity)
         self._lock = threading.Lock()
+
+    def record(
+        self,
+        function_name: str,
+        event_type: str,
+        duration_ns: Optional[int] = None,
+        extra_info: Optional[str] = None,
+    ) -> None:
+        event = FlightEvent(
+            function_name=function_name,
+            event_type=event_type,
+            timestamp_ns=time.perf_counter_ns(),
+            duration_ns=duration_ns,
+            extra_info=extra_info,
+        )
+        with self._lock:
+            self._buffer.append(event)
+
+    def size(self) -> int:
+        with self._lock:
+            return len(self._buffer)
+
+    def clear(self) -> None:
+        with self._lock:
+            self._buffer.clear()
