@@ -286,3 +286,10 @@ if __name__ == "__main__":
         for i in range(10):
             rec.record(f"func_{i}", "START")
         self.assertEqual(rec.size(), 5)
+
+    def test_flight_recorder_event_retention(self):
+        from tracer.flight_recorder import FlightRecorder
+        rec = FlightRecorder(capacity=10)
+        rec.record("alpha", "START", extra_info="test_info")
+        rec.record("alpha", "RETURN", duration_ns=5000)
+        self.assertEqual(rec.size(), 2)
