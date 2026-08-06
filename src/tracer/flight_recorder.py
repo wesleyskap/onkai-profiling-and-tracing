@@ -31,7 +31,7 @@ class FlightRecorder:
     def __init__(self, capacity: int = 1000):
         self.capacity = capacity
         self._buffer: deque = deque(maxlen=capacity)
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
 
     def record(
         self,
