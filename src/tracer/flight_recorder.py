@@ -57,3 +57,26 @@ class FlightRecorder:
     def clear(self) -> None:
         with self._lock:
             self._buffer.clear()
+
+    def dump_summary(self) -> FlightLogSummary:
+        with self._lock:
+            events_list = list(self._buffer)
+
+        if not events_list:
+            return FlightLogSummary(0, 0, 0, [])
+
+        dict_events = [asdict(e) for e in events_list]
+        return FlightLogSummary(
+            total_events=len(events_list),
+            oldest_timestamp_ns=events_list[0].timestamp_ns,
+            newest_timestamp_ns=events_list[-1].timestamp_ns,
+            events=dict_events,
+        )
+
+    def export_json(self, filepath: Optional[str] = None) -> str:
+        summary = self.dump_summary()
+        payload = json.dumps(asdict(summary), indent=2)
+        if filepath:
+            with open(filepath, "w", encoding="utf-8") as f:
+                f.write(payload)
+        return payload
