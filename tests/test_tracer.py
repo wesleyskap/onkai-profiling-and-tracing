@@ -293,3 +293,16 @@ if __name__ == "__main__":
         rec.record("alpha", "START", extra_info="test_info")
         rec.record("alpha", "RETURN", duration_ns=5000)
         self.assertEqual(rec.size(), 2)
+
+    def test_auto_flight_dump_on_exception(self):
+        from tracer.flight_recorder import FlightRecorder, AutoFlightDumpContext
+        rec = FlightRecorder(capacity=10)
+        try:
+            with AutoFlightDumpContext(rec):
+                rec.record("step_1", "START")
+                raise RuntimeError("Fault injection")
+        except RuntimeError:
+            pass
+
+        summary = rec.dump_summary()
+        self.assertTrue(any(e["event_type"] == "EXCEPTION" for e in summary.events))
