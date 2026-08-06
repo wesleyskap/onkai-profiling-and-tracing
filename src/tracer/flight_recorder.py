@@ -80,3 +80,27 @@ class FlightRecorder:
             with open(filepath, "w", encoding="utf-8") as f:
                 f.write(payload)
         return payload
+
+
+class AutoFlightDumpContext:
+    """
+    Context manager that dumps flight records if an exception occurs.
+    """
+
+    def __init__(self, recorder: FlightRecorder, dump_path: Optional[str] = None):
+        self.recorder = recorder
+        self.dump_path = dump_path
+
+    def __enter__(self):
+        return self.recorder
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type is not None:
+            self.recorder.record(
+                function_name=str(exc_type.__name__),
+                event_type="EXCEPTION",
+                extra_info=str(exc_val),
+            )
+            if self.dump_path:
+                self.recorder.export_json(self.dump_path)
+        return False
