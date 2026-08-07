@@ -17,3 +17,13 @@ class CallNode:
     total_duration_ns: int = 0
     self_duration_ns: int = 0
     children: Set[str] = field(default_factory=set)
+
+
+class CallGraphAggregator:
+    """
+    Aggregates caller-callee call sequences to construct execution trees and graphs.
+    """
+
+    def __init__(self):
+        self.nodes: Dict[str, CallNode] = {}
+        self.edges: Dict[Tuple[str, str], CallEdge] = {}
