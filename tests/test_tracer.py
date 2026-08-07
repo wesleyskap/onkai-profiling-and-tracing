@@ -306,3 +306,13 @@ if __name__ == "__main__":
 
         summary = rec.dump_summary()
         self.assertTrue(any(e["event_type"] == "EXCEPTION" for e in summary.events))
+
+    def test_call_graph_aggregator(self):
+        from tracer.graph import CallGraphAggregator
+        graph = CallGraphAggregator()
+        graph.add_call("main", "service_call", duration_ns=10000)
+        graph.add_call("service_call", "db_query", duration_ns=4000)
+
+        self.assertIn("main", graph.nodes)
+        self.assertIn("db_query", graph.nodes)
+        self.assertEqual(graph.edges[("main", "service_call")].call_count, 1)
