@@ -316,3 +316,18 @@ if __name__ == "__main__":
         self.assertIn("main", graph.nodes)
         self.assertIn("db_query", graph.nodes)
         self.assertEqual(graph.edges[("main", "service_call")].call_count, 1)
+
+    def test_call_graph_export_dot_and_ascii(self):
+        from tracer.graph import CallGraphAggregator
+        graph = CallGraphAggregator()
+        graph.add_call("controller", "service", 1000)
+        graph.add_call("service", "repository", 500)
+
+        dot = graph.export_dot()
+        self.assertIn("digraph CallGraph", dot)
+        self.assertIn('"controller" -> "service"', dot)
+
+        tree = graph.export_ascii_tree("controller")
+        self.assertIn("controller", tree)
+        self.assertIn("service", tree)
+        self.assertIn("repository", tree)
