@@ -19,6 +19,15 @@ class CallNode:
     children: Set[str] = field(default_factory=set)
 
 
+def format_duration(ns: int) -> str:
+    """Formats nanoseconds into ns, us, or ms human readable string."""
+    if ns < 1_000:
+        return f"{ns}ns"
+    elif ns < 1_000_000:
+        return f"{ns / 1_000:.2f}us"
+    return f"{ns / 1_000_000:.2f}ms"
+
+
 class CallGraphAggregator:
     """
     Aggregates caller-callee call sequences to construct execution trees and graphs.
@@ -52,8 +61,8 @@ class CallGraphAggregator:
         """
         lines = ["digraph CallGraph {", '  rankdir="LR";', '  node [shape="box", style="rounded"];']
         for (caller, callee), edge in self.edges.items():
-            avg_ms = (edge.total_duration_ns / edge.call_count) / 1_000_000 if edge.call_count else 0
-            label = f"{edge.call_count} calls\\n{avg_ms:.2f}ms"
+            avg_ns = int(edge.total_duration_ns / edge.call_count) if edge.call_count else 0
+            label = f"{edge.call_count} calls\\n{format_duration(avg_ns)}"
             lines.append(f'  "{caller}" -> "{callee}" [label="{label}"];')
         lines.append("}")
         return "\n".join(lines)
