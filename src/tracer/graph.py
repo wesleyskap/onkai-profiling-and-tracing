@@ -60,18 +60,19 @@ class CallGraphAggregator:
 
     def export_ascii_tree(self, root_node: str) -> str:
         """
-        Renders hierarchical ASCII tree starting from root caller.
+        Renders hierarchical ASCII tree with recursion protection.
         """
         if root_node not in self.nodes:
             return f"(Node '{root_node}' not found)"
 
         lines = [f"{root_node}"]
-        visited = set()
+        active_stack = set()
 
         def _render_children(node_name: str, prefix: str):
-            visited.add(node_name)
+            active_stack.add(node_name)
             node = self.nodes.get(node_name)
             if not node or not node.children:
+                active_stack.remove(node_name)
                 return
             children_list = sorted(list(node.children))
             for i, child in enumerate(children_list):
@@ -79,10 +80,14 @@ class CallGraphAggregator:
                 branch = "`-- " if is_last else "|-- "
                 edge = self.edges.get((node_name, child))
                 calls_str = f" ({edge.call_count}x)" if edge else ""
-                lines.append(f"{prefix}{branch}{child}{calls_str}")
-                if child not in visited:
+                
+                if child in active_stack:
+                    lines.append(f"{prefix}{branch}{child} [RECURSION]{calls_str}")
+                else:
+                    lines.append(f"{prefix}{branch}{child}{calls_str}")
                     next_prefix = prefix + ("    " if is_last else "|   ")
                     _render_children(child, next_prefix)
+            active_stack.remove(node_name)
 
         _render_children(root_node, "")
         return "\n".join(lines)
