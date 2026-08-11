@@ -100,3 +100,4 @@ class CallGraphAggregator:
 
         _render_children(root_node, "")
         return "\n".join(lines)
+# CallGraphAggregator: Directed execution graph visualizer and tree generator.

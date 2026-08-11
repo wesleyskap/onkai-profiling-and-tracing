@@ -104,3 +104,4 @@ class AutoFlightDumpContext:
             if self.dump_path:
                 self.recorder.export_json(self.dump_path)
         return False
+# FlightRecorder: Live execution flight logger with zero runtime allocations on hot paths.
