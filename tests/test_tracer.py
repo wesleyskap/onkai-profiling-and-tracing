@@ -331,3 +331,12 @@ if __name__ == "__main__":
         self.assertIn("controller", tree)
         self.assertIn("service", tree)
         self.assertIn("repository", tree)
+
+    def test_full_flight_recorder_and_graph_integration(self):
+        from tracer import FlightRecorder, CallGraphAggregator
+        rec = FlightRecorder()
+        graph = CallGraphAggregator()
+        rec.record("api_call", "START")
+        graph.add_call("api_call", "auth_check", 2000)
+        self.assertEqual(rec.size(), 1)
+        self.assertEqual(len(graph.nodes), 2)
