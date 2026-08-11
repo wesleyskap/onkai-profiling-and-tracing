@@ -12,6 +12,8 @@ from .alerts import AlertManager, AlertRule
 from .sampling import DynamicSampler, SamplingConfig
 from .prometheus import PrometheusExporter
 from .memory import MemoryProfiler, MemorySnapshot, AllocationStats, profile_memory, format_bytes
+from .flight_recorder import FlightRecorder, FlightEvent, FlightLogSummary, AutoFlightDumpContext
+from .graph import CallGraphAggregator, CallNode, CallEdge
 
 __all__ = [
     "MonitoringEngine",
@@ -34,6 +36,13 @@ __all__ = [
     "AllocationStats",
     "profile_memory",
     "format_bytes",
+    "FlightRecorder",
+    "FlightEvent",
+    "FlightLogSummary",
+    "AutoFlightDumpContext",
+    "CallGraphAggregator",
+    "CallNode",
+    "CallEdge",
     "Exporter",
     "Tracer",
     "ASGIProfilerMiddleware",
